@@ -3025,9 +3025,11 @@ function cleanName(s){
   return s||'Bible';
 }
 function setBible(b,label){
+  var wasKJV=!!(bible&&bible.abbr==='KJV');
   bible={name:b.name||null,books:b.books,label:label||'Bible',bn:b.bn||null};
   bible.count=countVerses(b.books);
   bible.lang=bibleLang(b.books,label||b.name);bible.abbr=bibleAbbr(label||b.name);
+  if(!wasKJV&&bible.abbr==='KJV'&&!(typeof OUT!=='undefined'&&OUT))GKON=false;
   try{if(typeof S==='object'&&S)applyBookLang(false)}catch(e){}
   renderBibleMenu();updatePreview();renderBrowse();
   if(SR&&$('q').value.trim()&&!$('sres').hidden)runSearch();
@@ -3379,7 +3381,7 @@ function initBible(){
 
 /* ---------- Greek / Strong's data (KJV only) ---------- */
 /* File made by esword_to_json.py: {"verses":{"John 1:1":"... <G3056>"},"lex":{"G3056":{"def":...,"lemma":...}}} */
-var GK=null,GKON=lsGet('bn:gkon')!=='0';
+var GK=null,GKON=false; /* interlinear starts off: plain KJV first */
 function gkRefresh(){if(typeof showRead==='function')showRead();if(typeof renderSplit==='function'&&typeof SPL==='object'&&SPL.n>1)renderSplit()}
 function gkLoad(){return seedBuiltins().then(function(){return idbGet('strongs')}).then(function(r){if(r&&r.verses){GK=r;gkMergeHeb();renderBibleMenu();gkRefresh()}}).catch(function(){})}
 function gkOn(abbr){return !!(GK&&GKON&&abbr==='KJV')}
